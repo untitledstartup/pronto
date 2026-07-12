@@ -28,12 +28,13 @@ module Pronto
         line = message.line
         lineno = line.new_lineno if line
         path = message.path
-        commit_sha = message.commit_sha
 
         if path || lineno
           path = colorize(path, LOCATION_COLOR) if path
           "#{path}:#{lineno}"
-        elsif commit_sha
+        elsif (commit_sha = message.commit_sha)
+          # Read the SHA only on this branch: Message#commit_sha may blame the
+          # line to derive it, which is expensive on large repositories.
           colorize(commit_sha[0..6], LOCATION_COLOR)
         end
       end
