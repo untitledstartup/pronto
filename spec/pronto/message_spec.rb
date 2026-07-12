@@ -43,6 +43,39 @@ module Pronto
       end
     end
 
+    describe '#commit_sha' do
+      subject { message.commit_sha }
+
+      context 'passed explicitly' do
+        it { should == '8cda581' }
+
+        it 'never consults the line blame' do
+          line.should_not_receive(:commit_sha)
+          subject
+        end
+      end
+
+      context 'not passed' do
+        let(:message) { described_class.new(path, line, level, msg) }
+
+        it 'is not derived from the line blame at construction time' do
+          line.should_not_receive(:commit_sha)
+          message
+        end
+
+        it 'derives from the line blame on first read and memoizes it' do
+          line.should_receive(:commit_sha).once.and_return('fedcba9')
+          message.commit_sha.should == 'fedcba9'
+          message.commit_sha.should == 'fedcba9'
+        end
+
+        context 'line is nil' do
+          let(:line) { nil }
+          it { should be_nil }
+        end
+      end
+    end
+
     describe '#==' do
       subject { message == other }
 

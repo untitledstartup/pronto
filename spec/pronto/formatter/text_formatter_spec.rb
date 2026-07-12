@@ -14,6 +14,15 @@ module Pronto
         its(:count) { should == 2 }
         its(:first) { should == 'path/to:1 W: crucial' }
 
+        context 'message with a path and line never consults the blame' do
+          # No commit_sha stub: any attempt to derive the SHA (which blames
+          # the line) would fail this double, so passing proves text output
+          # for located messages never pays the blame cost.
+          let(:line) { double(new_lineno: 1) }
+
+          its(:first) { should == 'path/to:1 W: crucial' }
+        end
+
         context 'message with commit SHA' do
           let(:message) { Message.new(nil, nil, :warning, 'careful', '8d79b5') }
 
