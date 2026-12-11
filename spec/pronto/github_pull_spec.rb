@@ -36,6 +36,27 @@ module Pronto
           -> { subject }.should raise_error(Pronto::Error, /Pull request ##{10}/)
         end
       end
+
+      context 'repository is not readable with the token' do
+        let(:not_found) do
+          Octokit::NotFound.new(
+            method: :get,
+            url: "https://api.github.com/repos/#{slug}/pulls/10",
+            status: 404,
+            body: { message: 'Not Found' }
+          )
+        end
+
+        specify do
+          octokit_client
+            .should_receive(:pull_request)
+            .with(slug, 10)
+            .once
+            .and_raise(not_found)
+
+          -> { subject }.should raise_error(Pronto::Error, /#{Regexp.escape(not_found.message)}/)
+        end
+      end
     end
 
     describe '#pull_by_branch' do

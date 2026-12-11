@@ -12,8 +12,11 @@ module Pronto
 
     def pull_by_id(pull_id)
       @client.pull_request(@slug, pull_id)
-    rescue Octokit::NotFound
-      message = "Pull request ##{pull_id} was not found in #{@slug}."
+    rescue Octokit::NotFound => e
+      # GitHub answers 404 for a missing PR and for a repository the token
+      # cannot read alike, so keep its error to tell the two apart.
+      message = "Pull request ##{pull_id} was not found in #{@slug}, " \
+                "or the token cannot read that repository: #{e.message}"
       raise Pronto::Error, message
     end
 
