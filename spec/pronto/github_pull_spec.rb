@@ -37,7 +37,7 @@ module Pronto
         end
       end
 
-      context 'repository is not readable with the token' do
+      context 'the error message' do
         let(:not_found) do
           Octokit::NotFound.new(
             method: :get,
@@ -54,7 +54,10 @@ module Pronto
             .once
             .and_raise(not_found)
 
-          -> { subject }.should raise_error(Pronto::Error, /#{Regexp.escape(not_found.message)}/)
+          -> { subject }.should raise_error(
+            Pronto::Error,
+            /or the token cannot read that repository: .*#{Regexp.escape(not_found.message)}/
+          )
         end
       end
     end
