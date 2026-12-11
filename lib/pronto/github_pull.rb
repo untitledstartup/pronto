@@ -11,12 +11,10 @@ module Pronto
     end
 
     def pull_by_id(pull_id)
-      result = pull_requests.find { |pr| pr[:number].to_i == pull_id }
-      unless result
-        message = "Pull request ##{pull_id} was not found in #{@slug}."
-        raise Pronto::Error, message
-      end
-      result
+      @client.pull_request(@slug, pull_id)
+    rescue Octokit::NotFound
+      message = "Pull request ##{pull_id} was not found in #{@slug}."
+      raise Pronto::Error, message
     end
 
     def pull_by_branch(branch)

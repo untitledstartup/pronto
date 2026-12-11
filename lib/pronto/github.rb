@@ -97,7 +97,8 @@ module Pronto
       @client ||= Octokit::Client.new(api_endpoint: @config.github_api_endpoint,
                                       web_endpoint: @config.github_web_endpoint,
                                       access_token: @config.github_access_token,
-                                      auto_paginate: true)
+                                      auto_paginate: true,
+                                      per_page: 100)
     end
 
     def pull_id

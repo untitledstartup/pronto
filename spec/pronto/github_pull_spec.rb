@@ -15,9 +15,11 @@ module Pronto
         let(:pull) { { number: 10, head: { sha: 123_456 } } }
         specify do
           octokit_client
-            .should_receive(:pull_requests)
+            .should_receive(:pull_request)
+            .with(slug, 10)
             .once
-            .and_return([pull])
+            .and_return(pull)
+          octokit_client.should_not_receive(:pull_requests)
 
           subject.should eq(pull)
         end
@@ -26,9 +28,10 @@ module Pronto
       context 'pull request does not exist' do
         specify do
           octokit_client
-            .should_receive(:pull_requests)
+            .should_receive(:pull_request)
+            .with(slug, 10)
             .once
-            .and_return([])
+            .and_raise(Octokit::NotFound)
 
           -> { subject }.should raise_error(Pronto::Error, /Pull request ##{10}/)
         end
