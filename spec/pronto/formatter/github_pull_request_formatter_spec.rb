@@ -18,9 +18,9 @@ module Pronto
           ENV['PRONTO_PULL_REQUEST_ID'] = '10'
           Octokit::Client.stub(:new).and_return(octokit_client)
           octokit_client
-            .stub(:pull_requests)
+            .stub(:pull_request)
             .once
-            .and_return([{ number: 10, head: { sha: 'foo' } }])
+            .and_return({ number: 10, head: { sha: 'foo' } })
 
           octokit_client
             .stub(:pull_comments)

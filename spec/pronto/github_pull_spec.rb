@@ -15,9 +15,11 @@ module Pronto
         let(:pull) { { number: 10, head: { sha: 123_456 } } }
         specify do
           octokit_client
-            .should_receive(:pull_requests)
+            .should_receive(:pull_request)
+            .with(slug, 10)
             .once
-            .and_return([pull])
+            .and_return(pull)
+          octokit_client.should_not_receive(:pull_requests)
 
           subject.should eq(pull)
         end
@@ -26,11 +28,36 @@ module Pronto
       context 'pull request does not exist' do
         specify do
           octokit_client
-            .should_receive(:pull_requests)
+            .should_receive(:pull_request)
+            .with(slug, 10)
             .once
-            .and_return([])
+            .and_raise(Octokit::NotFound)
 
           -> { subject }.should raise_error(Pronto::Error, /Pull request ##{10}/)
+        end
+      end
+
+      context 'the error message' do
+        let(:not_found) do
+          Octokit::NotFound.new(
+            method: :get,
+            url: "https://api.github.com/repos/#{slug}/pulls/10",
+            status: 404,
+            body: { message: 'Not Found' }
+          )
+        end
+
+        specify do
+          octokit_client
+            .should_receive(:pull_request)
+            .with(slug, 10)
+            .once
+            .and_raise(not_found)
+
+          -> { subject }.should raise_error(
+            Pronto::Error,
+            /or the token cannot read that repository: .*#{Regexp.escape(not_found.message)}/
+          )
         end
       end
     end

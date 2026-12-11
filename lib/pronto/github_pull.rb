@@ -11,12 +11,13 @@ module Pronto
     end
 
     def pull_by_id(pull_id)
-      result = pull_requests.find { |pr| pr[:number].to_i == pull_id }
-      unless result
-        message = "Pull request ##{pull_id} was not found in #{@slug}."
-        raise Pronto::Error, message
-      end
-      result
+      @client.pull_request(@slug, pull_id)
+    rescue Octokit::NotFound => e
+      # GitHub answers 404 for a missing PR and for a repository the token
+      # cannot read alike, so name both causes and keep the request URL.
+      message = "Pull request ##{pull_id} was not found in #{@slug}, " \
+                "or the token cannot read that repository: #{e.message}"
+      raise Pronto::Error, message
     end
 
     def pull_by_branch(branch)

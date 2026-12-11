@@ -205,5 +205,23 @@ module Pronto
         end
       end
     end
+
+    describe 'Octokit client' do
+      subject { github.send(:client).per_page }
+
+      around do |example|
+        configured = Octokit.per_page
+        begin
+          Octokit.per_page = 50
+          example.run
+        ensure
+          Octokit.per_page = configured
+        end
+      end
+
+      it 'keeps the page size configured for Octokit (OCTOKIT_PER_PAGE)' do
+        subject.should eq(50)
+      end
+    end
   end
 end
